@@ -55,6 +55,7 @@ load:
     - "cards/fremde_kinder.yaml"
     - "cards/fahrrad_ohne_helm.yaml"
     - "cards/verloren_im_kaufhaus.yaml"
+    - "cards/mein_fahrradunfall.yaml"
     # Story cards (trigger + follow-ups) are now embedded in story YAML files
   boosters: []
   stories:
