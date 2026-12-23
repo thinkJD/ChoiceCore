@@ -1,16 +1,16 @@
 id: c_flohmarkt_erfolg
-image: placeholder.svg
+image: flohmarkt.svg
 title: "Erfolgreicher Flohmarkt"
 description: "Der Flohmarkt-Verkauf alter Kindersachen war ein voller Erfolg! Sie haben viel mehr eingenommen als erwartet und das Kind freut sich über den aufgeräumten Raum."
 left:
   label: "Geld für Familienaktivitäten verwenden"
   effects:
-    - geld: +15
-    - kinder_glueck: +10
-    - eltern_nerven: +10
+    - geld: +8
+    - kinder_glueck: +5
+    - eltern_nerven: +5
 right:
   label: "Geld für schlechte Zeiten zur Seite legen"
   effects:
-    - geld: +15
-    - eltern_nerven: +15
-    - kinder_gesundheit: +5
+    - geld: +8
+    - eltern_nerven: +8
+    - kinder_gesundheit: +3

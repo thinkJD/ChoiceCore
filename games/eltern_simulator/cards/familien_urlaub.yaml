@@ -1,17 +1,17 @@
 id: familien_urlaub
-image: placeholder.svg
+image: urlaub.svg
 title: "Emma träumt von Disney World"
 description: "Die Sommerferien stehen vor der Tür. Ihr Kind träumt von einem teuren Urlaub in Disney World, aber das Familienbugdet ist knapp und Sie brauchen eine neue Waschmaschine."
 left:
   label: "Disney World - Träume sollte man erfüllen"
   effects:
-    - geld: -25
-    - kinder_glueck: +15
-    - eltern_nerven: -15
+    - geld: -13
+    - kinder_glueck: +8
+    - eltern_nerven: -8
 right:
   label: "Camping am See - günstig und entspannt"
   effects:
-    - geld: -10
-    - kinder_glueck: +10
-    - eltern_nerven: +20
-    - kinder_gesundheit: +15
+    - geld: -5
+    - kinder_glueck: +5
+    - eltern_nerven: +10
+    - kinder_gesundheit: +8

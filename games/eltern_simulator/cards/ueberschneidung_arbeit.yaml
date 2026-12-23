@@ -1,17 +1,17 @@
 id: ueberschneidung_arbeit
-image: boss.png
+image: boss.webp
 title: "Herr Schneider ist unzufrieden"
 description: "Die Geburtstagsparty ist genau dann, wenn Sie eigentlich arbeiten müssen. Ihr Chef ist nicht begeistert von kurzfristigen Änderungen."
 left:
   label: "Kurzfristig Urlaub nehmen"
   effects:
-    - geld: -20
-    - kinder_glueck: +15
-    - eltern_nerven: -15
+    - geld: -10
+    - kinder_glueck: +8
+    - eltern_nerven: -8
 right:
   label: "Andere Betreuung organisieren"
   effects:
-    - geld: -10
-    - kinder_glueck: +10
-    - eltern_nerven: -15
-    - kinder_gesundheit: +10
+    - geld: -5
+    - kinder_glueck: +5
+    - eltern_nerven: -8
+    - kinder_gesundheit: +5

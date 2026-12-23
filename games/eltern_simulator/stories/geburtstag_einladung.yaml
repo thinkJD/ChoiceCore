@@ -7,168 +7,168 @@ trigger:
 trigger_cards:
   # This card appears in main deck and can trigger the birthday invitation story
   - id: einladung_bekommen
-    image: kid.png
+    image: ballons.svg
     description: "Ihr Kind kommt mit einer Geburtstagseinladung nach Hause. 'Mama, ich MUSS zu Leas Party! Alle anderen gehen auch hin!'"
     left:
       label: "Na klar, das wird bestimmt schön"
       effects:
-        - kinder_glueck: +20
-        - geld: -25
-        - eltern_nerven: -10
+        - kinder_glueck: +10
+        - geld: -13
+        - eltern_nerven: -5
       accept_story: geburtstag_einladung
     right:
       label: "Mal schauen, ob wir Zeit haben"
       effects:
-        - kinder_glueck: -10
-        - eltern_nerven: +5
+        - kinder_glueck: -5
+        - eltern_nerven: +3
       reject_story: geburtstag_einladung
 story_cards:
   # These cards only appear when the birthday invitation story is accepted
   - id: einladung_erhalten
-    image: placeholder.svg
+    image: ballons.svg
     description: "Die Einladung ist für einen Indoor-Spielplatz. 25 Kinder, 3 Stunden Programm und Sie müssen mithelfen."
     left:
       label: "Gerne helfen - Gemeinschaftsgefühl"
       effects:
-        - eltern_nerven: -20
-        - kinder_glueck: +15
+        - eltern_nerven: -10
+        - kinder_glueck: +8
     right:
       label: "Kind abgeben und später abholen"
       effects:
-        - eltern_nerven: +10
-        - kinder_glueck: +10
+        - eltern_nerven: +5
+        - kinder_glueck: +5
     probability: 0.90
     mix_in_next: 12
   - id: whatsapp_gruppen_hoelle
-    image: chat-group.png
+    image: chat-group.webp
     description: "Sie werden zur Klassen-WhatsApp-Gruppe hinzugefügt. 47 Nachrichten über Kuchenbeitrag, Geschenk und wer was mitbringt."
     left:
       label: "Aktiv mitdiskutieren"
       effects:
-        - eltern_nerven: -25
-        - kinder_glueck: +10
+        - eltern_nerven: -13
+        - kinder_glueck: +5
     right:
       label: "Stumm schalten"
       effects:
-        - eltern_nerven: +5
-        - kinder_glueck: -5
+        - eltern_nerven: +3
+        - kinder_glueck: -3
     probability: 0.70
     mix_in_next: 18
   - id: geschenk_organisieren
-    image: placeholder.svg
+    image: geschenk.svg
     description: "Was schenkt man einem Kind, das man nicht kennt? Und wie viel Geld ist angemessen?"
     left:
       label: "Bei anderen Eltern nachfragen"
       effects:
-        - eltern_nerven: -10
-        - geld: -15
-        - kinder_glueck: +5
+        - eltern_nerven: -5
+        - geld: -8
+        - kinder_glueck: +3
     right:
       label: "Schnell etwas Schönes aussuchen"
       effects:
-        - geld: -18
-        - eltern_nerven: -5
+        - geld: -9
+        - eltern_nerven: -3
     probability: 0.85
     mix_in_next: 15
   - id: kostuem_kaufen
-    image: kid.png
+    image: kid.webp
     description: "'Mama, es ist eine Verkleidungsparty! Ich brauche ein Superhelden-Kostüm!' Das ist um 18 Uhr am Freitag vor der Samstags-Party."
     left:
       label: "Notfall-Einkauf im Spielzeugladen"
       effects:
-        - geld: -20
-        - eltern_nerven: -15
-        - kinder_glueck: +15
+        - geld: -10
+        - eltern_nerven: -8
+        - kinder_glueck: +8
     right:
       label: "DIY-Kostüm basteln"
       effects:
-        - eltern_nerven: -30
-        - kinder_glueck: +20
-        - geld: -10
+        - eltern_nerven: -15
+        - kinder_glueck: +10
+        - geld: -5
     probability: 0.50
     mix_in_next: 20
   - id: kind_krank_vor_party
-    image: kid.png
+    image: kid.webp
     description: "Samstag morgen, 2 Stunden vor der Party: Ihr Kind hat plötzlich Bauchschmerzen. Echt oder vorgetäuscht?"
     left:
       label: "Zu Hause bleiben"
       effects:
-        - kinder_gesundheit: +15
-        - kinder_glueck: -20
-        - eltern_nerven: -10
+        - kinder_gesundheit: +8
+        - kinder_glueck: -10
+        - eltern_nerven: -5
     right:
       label: "Kurz hinfahren und schauen"
       effects:
-        - kinder_glueck: +15
-        - eltern_nerven: -15
+        - kinder_glueck: +8
+        - eltern_nerven: -8
     probability: 0.35
     mix_in_next: 25
   - id: gebeten_zu_helfen
-    image: chat-group.png
+    image: chat-group.webp
     description: "Die Geburtstags-Mama fragt in der WhatsApp-Gruppe: 'Kann jemand noch einen Kuchen mitbringen? Ich schaffe das alles nicht.' Sie haben wenig Zeit, aber..."
     left:
       label: "Okay, ich bring Kuchen mit"
       effects:
-        - geld: -15
-        - kinder_glueck: +12
-        - eltern_nerven: -15
-        - kinder_gesundheit: +5
+        - geld: -8
+        - kinder_glueck: +6
+        - eltern_nerven: -8
+        - kinder_gesundheit: +3
     right:
       label: "Keine Zeit, höflich ablehnen"
       effects:
-        - kinder_glueck: +5
-        - eltern_nerven: +15
+        - kinder_glueck: +3
+        - eltern_nerven: +8
     probability: 0.75
     mix_in_next: 10
   - id: keine_startzeit
-    image: chat-group.png
+    image: chat-group.webp
     description: "Auf der Einladung steht kein Datum und keine Uhrzeit. In der WhatsApp-Gruppe wird darüber diskutiert, aber Sie haben es verpasst. Die Party ist morgen."
     left:
       label: "In der Gruppe nachfragen (peinlich!)"
       effects:
-        - kinder_glueck: +12
-        - eltern_nerven: -15
+        - kinder_glueck: +6
+        - eltern_nerven: -8
     right:
       label: "Raten und hoffen, dass es passt"
       effects:
-        - kinder_glueck: +5
-        - eltern_nerven: -30
-        - kinder_gesundheit: -5
+        - kinder_glueck: +3
+        - eltern_nerven: -15
+        - kinder_gesundheit: -3
     probability: 0.60
     mix_in_next: 8
   - id: wetterwarnung_gartenparty
-    image: chat-group.png
+    image: chat-group.webp
     description: "Es kommt eine Sturmwarnung und die geplante Gartenparty steht auf der Kippe. In der WhatsApp-Gruppe herrscht Panik. Was ist Ihr Vorschlag?"
     left:
       label: "Vorschlagen, alles ins Wohnzimmer zu verlegen"
       effects:
-        - kinder_glueck: +12
-        - eltern_nerven: -12
-        - kinder_gesundheit: +10
+        - kinder_glueck: +6
+        - eltern_nerven: -6
+        - kinder_gesundheit: +5
     right:
       label: "Stumm schalten und abwarten"
       effects:
-        - kinder_glueck: +5
-        - eltern_nerven: -25
-        - kinder_gesundheit: -5
+        - kinder_glueck: +3
+        - eltern_nerven: -13
+        - kinder_gesundheit: -3
     probability: 0.40
     mix_in_next: 22
   - id: kostuem_gefaellt_nicht
-    image: kid.png
+    image: kid.webp
     title: "Emma gefällt ihr Kostüm nicht"
     description: "Am Morgen der Party gefällt Ihrem Kind das Kostüm plötzlich nicht mehr: 'Das ist doof! Ich will als Prinzessin gehen!' Die Party beginnt in zwei Stunden."
     left:
       label: "Ein neues Kostüm kaufen"
       effects:
-        - geld: -12
-        - kinder_glueck: +15
-        - eltern_nerven: -12
+        - geld: -6
+        - kinder_glueck: +8
+        - eltern_nerven: -6
     right:
       label: "Beim alten Kostüm bleiben"
       effects:
-        - geld: +5
-        - kinder_glueck: -15
-        - eltern_nerven: -10
-        - kinder_gesundheit: +15
+        - geld: +3
+        - kinder_glueck: -8
+        - eltern_nerven: -5
+        - kinder_gesundheit: +8
     probability: 0.55
     mix_in_next: 12

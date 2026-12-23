@@ -43,7 +43,7 @@ Core Concepts
 
 - Stories:
   - Sequence of cards that tell a narrative
-  - Triggered by card count, flags, or prior completions
+  - Triggered by card count or prior completions
   - Injected into deck with configurable insertion windows
   - Support completion tracking and dependencies
   - Excluded from main deck to prevent duplication
@@ -74,7 +74,7 @@ Each game is a folder under `/games/`. Example:
   powers:
     - name: geld
       min: 0
-      max: 500
+      max: 100
     - name: kinder_glueck
       min: 0
       max: 100
@@ -87,7 +87,7 @@ Each game is a folder under `/games/`. Example:
   load:
     cards:
       - "cards/intro.yaml"
-      - "cards/krank_kind.yaml"
+      - "cards/oma_besuch.yaml"
       # ... other cards
     stories:
       - "stories/morgen_routine.yaml"
@@ -115,33 +115,25 @@ Game Engine Flow
    - Trigger story sequences based on conditions
    - Check game over conditions
 
-UI/UX Features
---------------
+UI
+--
 
-- **Responsive Design**: Works on desktop, tablet, and mobile
-- **Vertical Power Bars**: Space-efficient layout eliminating scrolling
-- **Hover Previews**: Real-time display of power changes before selection
-- **Color-coded Feedback**: Green for positive changes, red for negative
-- **Smooth Animations**: Power bar transitions and visual state changes
-- **Modern Styling**: Gradient backgrounds and glassmorphism effects
+- Drag, buttons or arrow keys; each previews its exact effects first
+- Runs, best score and found endings are kept in localStorage
+- Fits phones, landscape and desktop; respects reduced motion
+- Installable and playable offline through `sw.js`
 
 Story System Architecture
 -------------------------
 
-Stories are complex narrative sequences with the following features:
+Each story moves through `locked`, `offered`, `active` and `resolved`:
 
-- **Trigger Conditions**: `after_cards`, `requires_story_completed`
-- **Insertion Logic**: Cards injected with configurable `insert_window`
-- **Completion Tracking**: Stories marked complete when final card is played
-- **Dependency System**: Stories can require other stories to complete first
-- **Deck Exclusion**: Story cards excluded from main deck to prevent duplication
+1. Locked until `after_cards` and `requires_story_completed` are met
+2. Offered: its `trigger_cards` enter the next few draws (`offer_window`, default 4)
+3. Rejecting resolves it. Accepting draws `story_cards` by `probability` and mixes them into the next `mix_in_next` cards
+4. Resolved once every drawn card was played
 
-Example story trigger flow:
-1. Player completes N cards
-2. Engine checks story trigger conditions
-3. Story cards injected into upcoming draws
-4. Story marked as triggered
-5. When story's final card is played, marked as completed
+Stories without `trigger_cards` start by themselves. The `cards` format with `insert_window` keeps its order.
 
 YAML Object Examples
 --------------------
@@ -149,7 +141,7 @@ YAML Object Examples
 CARD:
 
   id: krank_kind
-  image: assets/images/placeholder.svg
+  image: krank.svg
   description: "Dein Kind ist krank und möchte zu Hause bleiben."
   left:
     label: "Zu Hause lassen"
@@ -172,86 +164,29 @@ STORY:
     after_cards: 1
   insert_window: 3
 
-POWER VISUALIZATION:
-
-The power system uses vertical bars with percentage-based heights:
-- Visual feedback with smooth CSS transitions
-- Hover previews showing calculated changes
-- Color-coded indicators (green/red) for positive/negative effects
-- Responsive design adapting to screen size
-
 Technical Implementation
 ------------------------
 
-### File Structure:
 ```
-src/
-  main.js       # Entry point and game initialization
-  engine.js     # Core game logic and state management
-  loader.js     # YAML loading and parsing
-  renderer.js   # UI rendering and visual effects
-
-tests/
-  *.js          # Automated testing suite
-
-docs/
-  images/       # Documentation screenshots
-
-games/
-  */            # Individual game folders
+src/engine.js     Game logic, no DOM, injectable rng, snapshot/restore
+src/loader.js     Loads and normalizes YAML
+src/validate.js   Content checks with file, card and reason
+src/view.js       Rendering and animation
+src/main.js       Wires engine, view, input, storage and offline support
+src/swipe.js  src/sound.js  src/storage.js  src/strings.js
+src/vendor/       js-yaml
+sw.js             Network-first cache
 ```
 
-### Key Components:
-
-**Engine (engine.js):**
-- Power management with bounds checking
-- Story trigger and completion tracking
-- Deck management with story card exclusion
-- Booster application and duration tracking
-
-**Renderer (renderer.js):**
-- Dynamic UI generation with modern styling
-- Hover preview system with real-time calculations
-- Power bar animations and visual feedback
-- Responsive layout management
-
-**Loader (loader.js):**
-- YAML parsing and validation
-- Asset path resolution
-- Error handling for missing files
-
-Development Notes
------------------
-
-- Everything is static, fetched via browser
-- All YAML is parsed and resolved on load
-- Assets are referenced by relative path from base defined in `game.yaml`
-- Story cards are automatically excluded from main deck during initialization
-- Hover previews parse effect strings (including "+/-" notation) for display
-- Modern CSS features used for glassmorphism and smooth animations
-
-Testing Framework
------------------
-
-Automated testing using Playwright for:
-- Game logic verification
-- Story sequence validation
-- Power calculation accuracy
-- UI interaction testing
-- Responsive design verification
-
-Run tests: `node tests/test_game.js`
+Tests: `npm test` and `npm run test:browser`. Balance: `npm run simulate`.
 
 Planned Features (Future Iterations)
 ------------------------------------
 
-- Save/load system (via localStorage)
 - In-browser editor for card/game creation
 - Game selector UI with game previews
 - Hot-reload of YAML during development
 - More complex card conditions (flag logic, card history)
-- Multiple endings with narrative tracking
-- Animation effects for card transitions
 - Multi-language support framework
 - Advanced statistics and analytics
 

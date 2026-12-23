@@ -1,16 +1,16 @@
 id: taschengeld_diskussion
-image: kid.png
+image: kid.webp
 title: "Leon fragt nach mehr Taschengeld"
 description: "Ihr Kind findet sein Taschengeld von 5€ pro Woche viel zu wenig. Alle Freunde bekommen mehr Geld und können sich coole Sachen kaufen."
 left:
   label: "Taschengeld auf 10€ erhöhen"
   effects:
-    - geld: -15
-    - kinder_glueck: +15
-    - eltern_nerven: +5
+    - geld: -8
+    - kinder_glueck: +8
+    - eltern_nerven: +3
 right:
   label: "Bei 5€ bleiben und Wert des Geldes erklären"
   effects:
-    - kinder_glueck: -10
-    - eltern_nerven: -10
-    - kinder_gesundheit: +5
+    - kinder_glueck: -5
+    - eltern_nerven: -5
+    - kinder_gesundheit: +3

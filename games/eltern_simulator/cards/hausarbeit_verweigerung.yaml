@@ -1,17 +1,17 @@
 id: hausarbeit_verweigerung
-image: kid.png
+image: kid.webp
 title: "Noah verweigert Hausarbeit"
 description: "Seit Wochen weigert sich Ihr Kind, bei der Hausarbeit zu helfen. 'Das machen doch die Erwachsenen!' ist die Standardantwort auf jede Bitte."
 left:
   label: "Belohnungssystem mit Taschengeld einführen"
   effects:
-    - geld: -10
-    - kinder_glueck: +15
-    - eltern_nerven: +15
+    - geld: -5
+    - kinder_glueck: +8
+    - eltern_nerven: +8
 right:
   label: "Konsequent bleiben ohne Belohnung"
   effects:
-    - geld: +5
-    - eltern_nerven: -15
-    - kinder_glueck: +5
-    - kinder_gesundheit: +15
+    - geld: +3
+    - eltern_nerven: -8
+    - kinder_glueck: +3
+    - kinder_gesundheit: +8

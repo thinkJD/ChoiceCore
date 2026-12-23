@@ -1,39 +1,38 @@
-// loader.js: Load game configuration and YAML manifests
-export async function loadGameConfig(gameName) {
+import yaml from './vendor/js-yaml.mjs';
+import { validateGame } from './validate.js';
+
+export async function loadGameConfig(gameName, readText = fetchText) {
+  if (!/^[\w-]+$/.test(gameName)) throw new Error(`Invalid game name "${gameName}"`);
   const basePath = `games/${gameName}/`;
-  const resp = await fetch(`${basePath}game.yaml`);
-  if (!resp.ok) throw new Error(`Failed to load game.yaml for "${gameName}" (${resp.status})`);
-  const text = await resp.text();
-  const config = jsyaml.load(text);
-  config.basePath = basePath;
+  const readYaml = async path => yaml.load(await readText(basePath + path));
+  const readAll = paths => Promise.all((paths ?? []).map(async file => ({ file, data: await readYaml(file) })));
 
-  // Normalize powers with per-power min/max (defaults to 0/100)
-  config.powers = config.powers.map(p => {
-    if (typeof p === 'string') return { name: p, min: 0, max: 100 };
-    return { name: p.name, min: p.min ?? 0, max: p.max ?? 100 };
-  });
+  const game = await readYaml('game.yaml');
+  const [cards, boosters, stories] = await Promise.all([
+    readAll(game.load.cards), readAll(game.load.boosters), readAll(game.load.stories),
+  ]);
 
-  // Helper to fetch and parse a YAML file relative to game base path
-  async function loadYaml(relPath) {
-    const r = await fetch(basePath + relPath);
-    if (!r.ok) throw new Error(`Failed to load ${relPath} (${r.status})`);
-    const d = await r.text();
-    return jsyaml.load(d);
-  }
-
-  // Load manifests (explicit file lists)
-  config.cards = await Promise.all((config.load.cards || []).map(loadYaml));
-  config.boosters = await Promise.all((config.load.boosters || []).map(loadYaml));
-  config.stories = await Promise.all((config.load.stories || []).map(loadYaml));
-
-  // Extract trigger_cards from stories and add them to main cards collection
-  config.stories.forEach(story => {
-    if (story.trigger_cards) {
-      story.trigger_cards.forEach(triggerCard => {
-        config.cards.push(triggerCard);
-      });
-    }
-  });
-
+  const config = {
+    ...game,
+    basePath,
+    imagePath: basePath + (game.assets?.base_path ?? ''),
+    powers: game.powers.map(normalizePower),
+    cards: cards.map(({ data }) => data),
+    boosters: boosters.map(({ data }) => data),
+    stories: stories.map(({ data }) => data),
+  };
+  const errors = validateGame(config, { cards, stories });
+  if (errors.length) throw new Error(`Invalid content in "${gameName}":\n${errors.join('\n')}`);
   return config;
+}
+
+async function fetchText(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`Failed to load ${path} (${response.status})`);
+  return response.text();
+}
+
+function normalizePower(power) {
+  const { name, min = 0, max = 100, start, ...rest } = typeof power === 'string' ? { name: power } : power;
+  return { label: name, icon: '', ...rest, name, min, max, start: start ?? Math.round((min + max) / 2) };
 }

@@ -1,17 +1,17 @@
 id: kind_erinnert_einkauf
-image: kid.png
+image: kid.webp
 description: "Schon im Auto angekommen erinnert Sie Ihr Kind: 'Du wolltest doch noch Milch kaufen!' Stimmt, das haben Sie völlig vergessen."
 left:
   label: "Zusammen zurücklaufen"
   effects:
-    - geld: -3
-    - kinder_glueck: +15
-    - eltern_nerven: -5
-    - kinder_gesundheit: +5
+    - geld: -2
+    - kinder_glueck: +8
+    - eltern_nerven: -3
+    - kinder_gesundheit: +3
 right:
   label: "Kind loben und allein holen lassen"
   effects:
-    - geld: -3
-    - kinder_glueck: +20
-    - eltern_nerven: +10
-    - kinder_gesundheit: +10
+    - geld: -2
+    - kinder_glueck: +10
+    - eltern_nerven: +5
+    - kinder_gesundheit: +5

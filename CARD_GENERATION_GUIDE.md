@@ -1,630 +1,266 @@
-# Card Generation Guide for ChoiceCore Games
+# Card creation guide
 
-This guide provides comprehensive instructions for Large Language Models (LLMs) and developers to create cards for ChoiceCore games. While focused on the Eltern Simulator example, these principles apply to any narrative choice game.
+Instructions for an LLM (or a person) writing cards for the **Eltern Simulator**. Everything needed to write a valid, balanced, funny card is on this page.
 
-## ChoiceCore Engine Overview
+**Your task:** write cards that make a parent laugh, wince, and hesitate. Each card is one everyday moment with two defensible answers. If the right answer is obvious, the card has failed.
 
-**ChoiceCore** is a minimalist game engine for narrative games with binary choices, inspired by Reigns. The engine features:
-- 🎮 Modern responsive UI with vertical power bars
-- 🖱️ Hover preview system showing power changes
-- 📖 Complex story sequencing with dependencies
-- 🎯 Customizable power systems and game rules
-- 📱 Cross-device compatibility
+## Workflow
 
-## Featured Game: Eltern Simulator
+1. List what exists, so you don't repeat a situation: `npm run cards -- eltern_simulator --list`
+2. Brainstorm at least twice as many situations as you need. Drop the generic ones.
+3. For each card, write the dilemma first, then the texts, then the effects.
+4. Save it as `games/eltern_simulator/cards/<id>.yaml` and add `- "cards/<id>.yaml"` under `load.cards` in `game.yaml`. Files are not discovered automatically. Stories go in `stories/` and under `load.stories`.
+5. Review: `npm run cards -- eltern_simulator <id> <id>`. Fix every warning, or be able to say why it is wrong.
+6. Run `npm test`. After adding five or more cards, also run `npm run simulate` and compare with [Balance targets](#balance-targets).
 
-**Eltern Simulator** is a German parenting simulation where players navigate parenting challenges through binary choices affecting four power systems.
+Without access to the repository, return each card as its own YAML block, headed by its file path, followed by the lines to add to `game.yaml`.
 
-## Power System (Resources)
-
-The game tracks four powers that must stay within bounds (all 0-100):
-
-### 💰 **geld** (Money: 0-100)
-- Represents family financial resources
-- Lost through: purchases, medical expenses, activities, gifts, missed work
-- Gained through: saving money, avoiding expenses, working extra, smart financial choices
-
-### 😊 **kinder_glueck** (Kids Happiness: 0-100)  
-- Represents how happy and satisfied the children are
-- Increased by: fun activities, getting desires fulfilled, quality time, freedom
-- Decreased by: restrictions, disappointments, conflicts, unfairness
-
-### 🧠 **eltern_nerven** (Parent Nerves/Mental Health: 0-100)
-- Represents parent stress and mental well-being
-- Decreased by: difficult situations, time pressure, conflicts, constant demands
-- Increased by: successful resolutions, getting help, rest, cooperation
-
-### ❤️ **kinder_gesundheit** (Kids Health: 0-100)
-- Represents physical and mental health of children
-- Increased by: good choices, exercise, proper care, safety, nutrition
-- Decreased by: risky behavior, poor choices, neglect, unsafe situations
-
-## Advanced Features
-
-### Story Sequences
-The engine supports complex narrative arcs through story sequences:
-- **Story Cards**: Special cards that appear in predetermined order
-- **Trigger Conditions**: Stories activate based on card count or story completion
-- **Dependencies**: Stories can require other stories to complete first
-- **Insertion Windows**: Stories inject cards within configurable ranges
-
-### Hover Preview System
-- **Real-time Feedback**: Players see exact power changes before choosing
-- **Color Coding**: Green for positive effects, red for negative effects
-- **Effect Parsing**: Supports both "+15" and "15" format in YAML
-
-### Responsive Design
-- **Vertical Power Bars**: Space-efficient layout eliminating scrolling
-- **Mobile-First**: Works seamlessly across all device sizes
-- **Modern Styling**: Gradient backgrounds and smooth animations
-
-## Card Structure (YAML Format)
-
-Every card must follow this exact structure:
+## Card format
 
 ```yaml
-id: unique_card_name
-image: assets/images/placeholder.svg
-description: "The scenario description in target language with quotation marks."
+id: elternabend_wahl
+image: kindergarten-teacher.webp
+title: "Wer wird Elternvertreter?"
+description: "Elternabend, 21:40 Uhr. Frau Weber fragt zum vierten Mal, wer das Amt übernimmt. Alle studieren den Fußboden. Dann sieht sie Sie an."
 left:
-  label: "Left choice description"
+  label: "Na gut, ich mach's"
   effects:
-    - power_name: +/-amount
-    - power_name: +/-amount
+    - eltern_nerven: -8
+    - kinder_glueck: +7
 right:
-  label: "Right choice description"
+  label: "Dringend aufs Klo müssen"
   effects:
-    - power_name: +/-amount
-    - power_name: +/-amount
-```
-
-### Advanced Card Features
-
-```yaml
-id: advanced_card
-image: assets/images/placeholder.svg
-description: "Scenario description."
-left:
-  label: "Choice A"
-  effects:
-    - geld: -50
-    - kinder_glueck: +20
-  follow_up: next_card_id  # Trigger specific next card
-  booster: power_boost_id  # Apply temporary booster
-right:
-  label: "Choice B"
-  effects:
-    - eltern_nerven: -15
-    - kinder_gesundheit: +10
-```
-
-## Story Structure (YAML Format)
-
-**🆕 FINAL ARCHITECTURE: Self-Contained Stories**
-
-Stories now contain ALL their cards (trigger cards and follow-up cards) in a single YAML file. This provides complete separation between main deck cards and story content.
-
-### Complete Story Definition (Recommended)
-
-Stories define both trigger cards (added to main deck) and story cards (mixed when accepted):
-
-```yaml
-id: story_name
-title: "Story Title"
-description: "Brief story description"
-trigger:
-  after_cards: 10                      # Trigger after N regular cards
-  requires_story_completed: [story_a]  # Require other stories first
-trigger_cards:
-  # These cards are added to the main deck and can trigger the story
-  - id: story_trigger_card
-    image: placeholder.svg
-    description: "The initial scenario that triggers the story"
-    left:
-      label: "Accept the challenge"
-      effects:
-        - power_name: +/-amount
-      accept_story: story_name          # This choice accepts the story
-    right:
-      label: "Decline politely"
-      effects:
-        - power_name: +/-amount
-      reject_story: story_name          # This choice rejects the story
-story_cards:
-  # These cards are only mixed into deck when story is accepted
-  - id: story_follow_up_1
-    image: placeholder.svg
-    description: "A follow-up scenario"
-    left:
-      label: "Option A"
-      effects:
-        - power_name: +/-amount
-    right:
-      label: "Option B" 
-      effects:
-        - power_name: +/-amount
-    probability: 0.75                   # 75% chance to appear
-    mix_in_next: 15                     # Mix into next 15 cards
-  - id: story_follow_up_2
-    image: placeholder.svg
-    description: "Another follow-up scenario"
-    left:
-      label: "Continue story"
-      effects:
-        - power_name: +/-amount
-    right:
-      label: "End story"
-      effects:
-        - power_name: +/-amount
-    probability: 0.50                   # 50% chance to appear
-    mix_in_next: 20                     # Mix into next 20 cards
-```
-
-### Embedded Sequential Stories
-
-Stories with embedded cards in fixed sequence:
-
-```yaml
-id: story_name
-title: "Story Title"
-description: "Brief story description"
-trigger:
-  after_cards: 5                       # Trigger after N regular cards
-  requires_story_completed: [story_a]  # Require other stories first
-cards:
-  - id: story_card_1
-    image: placeholder.svg
-    description: "First card in sequence"
-    left:
-      label: "Choice A"
-      effects:
-        - power_name: +/-amount
-    right:
-      label: "Choice B"
-      effects:
-        - power_name: +/-amount
-  - id: story_card_2
-    image: placeholder.svg
-    description: "Second card in sequence"
-    left:
-      label: "Choice A"
-      effects:
-        - power_name: +/-amount
-    right:
-      label: "Choice B"
-      effects:
-        - power_name: +/-amount
-insert_window: 3                       # Inject within next 3 draws
-```
-
-### Legacy Format (Backward Compatible)
-
-The old format with separate card files is still supported:
-
-```yaml
-id: story_name
-cards: [card1_id, card2_id, card3_id]  # References to separate card files
-trigger:
-  after_cards: 5                       # Trigger after N regular cards
-  requires_story_completed: [story_a]  # Require other stories first
-insert_window: 3                       # Inject within next 3 draws
-```
-
-### Self-Contained Story System Benefits
-
-The final architecture provides:
-
-- **🔒 Complete Separation**: Story cards never contaminate the main deck
-- **🎯 Logical Flow**: Trigger cards appear in main deck, follow-ups only when accepted
-- **🚫 No Premature Cards**: Story follow-ups never appear before story acceptance
-- **🎮 Choice-Based Progression**: Accept/reject story mechanics work perfectly
-- **📁 Single Source of Truth**: All story content (triggers + follow-ups) in one file
-- **🎲 Probabilistic Mixing**: Story cards have individual appearance chances
-- **📍 Dynamic Positioning**: Cards appear at random positions within specified ranges
-- **⚖️ Balanced Gameplay**: Not all story cards appear every time
-- **🔄 Varied Experiences**: Multiple playthroughs feel unique and fresh
-- **🛠️ Easy Management**: Add/remove entire stories without touching main deck
-
-**Probability Guidelines:**
-- **Very Common (80-90%)**: Daily parenting situations (morning chaos, meal times)
-- **Common (60-75%)**: Regular challenges (homework, bedtime, shopping requests)
-- **Moderate (40-60%)**: Occasional issues (illness, social conflicts, special events)
-- **Uncommon (25-40%)**: Challenging situations (behavior problems, accidents)
-- **Rare (10-25%)**: Lucky breaks, unexpected positive events, major incidents
-
-**Mix Range Guidelines:**
-- **Early Game (8-15 cards)**: Immediate story continuation
-- **Short Term (15-20 cards)**: Story elements within current session
-- **Medium Term (20-30 cards)**: Story threads across multiple sessions
-- **Long Term (30+ cards)**: Rare callbacks and long-term consequences
-
-## Important Rules
-
-### 1. **ID Naming & Card Classification**
-- Use lowercase letters and underscores only
-- Make it descriptive: `schulzeugnis_schlecht`, `geburtstag_planung`
-- Must be unique across all cards and stories
-- Consider namespace for story cards: `story_name_card1`
-
-#### Deck Inventory & Classification System
-
-**Tag each card by its total effect magnitude and rarity using filename prefixes:**
-
-**Filename Format**: `[rarity]_[descriptive_name].yaml`
-
-**Rarity Categories**:
-- **`vc_`** = Very Common (80-90% appearance): Daily situations, minor choices
-- **`c_`** = Common (60-75% appearance): Regular parenting challenges  
-- **`m_`** = Moderate (40-60% appearance): Occasional complex decisions
-- **`u_`** = Uncommon (25-40% appearance): Challenging or special situations
-- **`r_`** = Rare (10-25% appearance): Major events, emergencies, lucky breaks
-
-**Examples**:
-- `vc_morgen_routine.yaml` - Daily morning stress (small effects)
-- `c_hausaufgaben_streit.yaml` - Homework conflicts (medium effects)
-- `m_geburtstag_planung.yaml` - Birthday party planning (higher effects)
-- `u_kind_krank_notfall.yaml` - Emergency medical situation (large effects)
-- `r_grosseltern_geschenk.yaml` - Unexpected inheritance (major positive effects)
-
-**Effect Distribution Guidelines**:
-- **Very Common**: Should make up 30-40% of deck
-- **Common**: Should make up 25-35% of deck
-- **Moderate**: Should make up 15-25% of deck  
-- **Uncommon**: Should make up 10-15% of deck
-- **Rare**: Should make up 5-10% of deck
-
-This classification helps ensure proper game balance and prevents too many high-impact cards from appearing early in the game.
-
-### 2. **Image Paths**
-- Use relative paths: `assets/images/placeholder.svg`
-- Consistent with game's asset structure
-- Plan for future image implementation
-
-### 3. **Description Writing**
-- Must be in target language (German for Eltern Simulator)
-- Use quotation marks around entire description
-- 1-3 sentences describing the scenario
-- Create engaging, relatable situations
-- Avoid exposition; focus on immediate choice
-
-### 4. **Choice Labels**
-- Concise (max 6-8 words)
-- Present clear alternatives
-- Use target language consistently
-- Make consequences somewhat predictable
-- Create meaningful dilemmas
-
-### 5. **Effects Balance**
-- **Every choice must affect at least 2 powers**
-- Create meaningful trade-offs between choices
-- **Balance Principle**: High cost should provide significant benefit
-
-#### Game Balance Guidelines
-
-**Target Game Length**: 10+ cards average (not 3-4 cards!)
-
-**Effect Magnitude by Card Rarity**:
-- **Very Common (80-90% appearance)**: 15-25 total effect points
-- **Common (60-75% appearance)**: 20-35 total effect points  
-- **Moderate (40-60% appearance)**: 30-45 total effect points
-- **Uncommon (25-40% appearance)**: 40-55 total effect points
-- **Rare (10-25% appearance)**: 50-70 total effect points
-
-**Money Effects (0-100 range)**:
-- **Small purchases**: -3 to -8 geld (candy, small toys)
-- **Medium purchases**: -10 to -20 geld (clothes, activities)
-- **Large purchases**: -25 to -40 geld (electronics, trips)
-- **Major expenses**: -50 to -70 geld (emergency, rare events)
-- **Money gains**: +5 to +25 geld (gifts, savings, bonuses)
-
-**Other Powers (0-100 range)**:
-- **Small impacts**: +/-5 to +/-15
-- **Medium impacts**: +/-15 to +/-25  
-- **Large impacts**: +/-25 to +/-35
-- **Major impacts**: +/-35 to +/-50 (rare cards only)
-
-**Critical Balance Rules**:
-1. **Money Economy**: Include positive money effects (25-30% of cards)
-2. **Power Recovery**: Each power needs both positive and negative cards
-3. **Sustainable Gameplay**: Average effect per card should allow 10+ card games
-4. **Escalation Control**: Limit cards that can cause immediate game over
-
-### 6. **Realistic Scenarios for Parenting Game**
-Focus on authentic parenting situations:
-- **Daily Routines**: Morning stress, bedtime, meals, chores
-- **School Issues**: Grades, homework, bullying, teacher conflicts
-- **Social Dynamics**: Peer pressure, friendships, social media
-- **Technology**: Screen time, device limits, online safety
-- **Financial Decisions**: Allowance, purchases, expensive activities
-- **Health & Safety**: Medical decisions, risk assessment, accidents
-- **Family Relationships**: Sibling conflicts, quality time, discipline
-- **Development**: Independence, responsibility, life skills
-
-## Advanced Game Design Concepts
-
-### Story Arc Planning
-When designing story sequences:
-
-1. **Introduction**: Set up the narrative scenario
-2. **Development**: Build tension and complexity
-3. **Resolution**: Provide satisfying conclusion
-4. **Consequences**: Show long-term effects
-
-Example story progression:
-```
-Story: "Pet Snake Adventure"
-1. schlange_wunsch (child wants pet snake)
-2. schlangen_begegnung (encounter with actual snake)
-3. [Possible future]: schlange_verantwortung (learning responsibility)
-```
-
-### Power Interaction Design
-Create cards where powers interact meaningfully:
-- **Money vs. Happiness**: Expensive choices that increase joy
-- **Health vs. Freedom**: Safety restrictions vs. child autonomy
-- **Parent Stress vs. Child Satisfaction**: Difficult but rewarding choices
-- **Short-term vs. Long-term**: Immediate gratification vs. future benefits
-
-### Difficulty Progression
-Consider player progression through card design:
-- **Early cards**: Simpler choices, lower stakes
-- **Mid-game**: More complex dilemmas, higher impact
-- **Advanced**: Multiple interconnected consequences
-
-## Example Cards
-
-### Excellent Example: Technology Conflict
-```yaml
-id: tablet_zeit_limit
-image: assets/images/placeholder.svg
-description: "Ihr Kind hat bereits 3 Stunden am Tablet gespielt und möchte 'nur noch 5 Minuten' weiterspielen. Morgen ist Schule und es sollte eigentlich schon im Bett sein."
-left:
-  label: "Sofort ausschalten - Regeln sind Regeln"
-  effects:
-    - kinder_glueck: -20
-    - eltern_nerven: -15
-    - kinder_gesundheit: +15
-right:
-  label: "Noch 10 Minuten, dann aber wirklich Schluss"
-  effects:
-    - kinder_glueck: +10
     - eltern_nerven: +5
-    - kinder_gesundheit: -10
+    - kinder_glueck: -6
 ```
 
-### Excellent Example: Financial Dilemma
+| Field | Rule |
+|---|---|
+| `id` | Unique, `lower_snake_case`, no umlauts, names the situation. Same as the file name |
+| `image` | A file from [Images](#images), name only |
+| `title` | 8-36 characters. A headline, not a summary |
+| `description` | 80-170 characters, 2-4 short sentences. Must end where a decision is needed |
+| `label` | 8-40 characters, no word over 16 characters (buttons are narrow on phones) |
+| `effects` | A **list**, one power per line, whole numbers, 2-4 powers per side. `+5` raises a power, `-5` lowers it |
+
+Wrap texts in double quotes and use single quotes for speech inside them. The keys are `left`, `right` and `label`; `left_choice` or `text` will be rejected.
+
+## Powers
+
+All run from 0 to 100 and start at 50. **Reaching either end ends the game**, so a gain is also a risk.
+
+| Power | Rises when | Falls when | Usual gain | Usual loss |
+|---|---|---|---|---|
+| `geld` | saving, selling, gifts, working | shopping, outings, missed work | +3 to +10 | -3 to -13 |
+| `kinder_glueck` | wishes granted, time together, freedom | rules, disappointment, embarrassment | +3 to +10 | -3 to -10 |
+| `eltern_nerven` | rest, help, giving in, humour | arguments, time pressure, organising | +3 to +8 | -3 to -13 |
+| `kinder_gesundheit` | sleep, exercise, good food, safety, feeling secure | risk, screens, sugar, lack of sleep | +3 to +8 | -3 to -10 |
+
+The engine adds three things on top. Don't account for them in your numbers:
+
+- Every 7 cards a week passes: money and nerves recover, happiness and health wear off.
+- Effects grow by 15% every 10 cards.
+- The fuller a bar, the less a gain adds. The emptier, the less a loss takes.
+
+**What the deck needs most:** choices that cost `kinder_gesundheit`, choices that earn `geld`, and choices that cost `kinder_glueck`. These are rare today. Choices that raise happiness at the expense of nerves are plentiful.
+
+Rules for effects:
+
+- **Both sides cost something and give something.** Neither side may be at least as good for every power.
+- Each side moves 8-30 points in total, counting gains and losses as positive. No single effect exceeds 18. If this conflicts with the usual ranges above, the total wins.
+- Effects must follow from the text. A player should be able to guess the direction of each one.
+- Use the top of a range only for real consequences. Everyday friction sits at the low end.
+- Don't add a power just to fill the list. Two well-chosen effects beat four vague ones.
+- A pure lucky break, where a side has no cost, is allowed for at most one card in ten.
+
+## What makes a card good
+
+**A real dilemma.** Set two things parents truly want against each other: peace now or consistency later, honesty or politeness, money or time, safety or independence. "Do the right thing" against "be lazy" is not a dilemma unless lazy is tempting and has a point.
+
+**One specific detail.** The time on the clock, the exact quote, the wrong shoe, the fourth reminder. Specific is funny; general is a brochure.
+
+**Dry humour.** Describe chaos calmly. The joke comes from recognition, not from exclamation marks, and never at the expense of the child.
+
+**Labels that sound like a person.** They are what the parent does or says, not a category. Both should be tempting.
+
+| Weak | Better | Why |
+|---|---|---|
+| "Ihr Kind will nicht essen. Was tun Sie?" | "Gestern waren Nudeln das Lieblingsessen. Heute sind sie 'eklig, weil sie sich berühren'." | A moment instead of a topic; the question is implied |
+| "Konsequent bleiben" | "Es gibt, was es gibt" | Something a parent really says |
+| "Dem Kind vernünftig alles erklären" / "Das Kind anschreien" | "Trocken essen lassen" / "Neue Portion, einzeln sortiert" | No villain option; both are defensible |
+| "Die Situation eskaliert völlig!!!" | "Aus dem Kinderzimmer kommt seit vier Minuten kein Geräusch." | Understatement carries more tension |
+
+**Variety across a batch.** Each card needs its own pair of powers at stake. If more than a third of your cards trade nerves against happiness, change the situations, not just the numbers.
+
+### Common mistakes
+
+- **Unclear speaker.** A label is always what the *parent* does or says. "Der ist nichts für mich" could be the child; "Oma die Wahrheit sagen" cannot.
+- **Effort against laziness.** "Haare waschen, Hemd wechseln" / "Wird schon gehen" only works if the second option has a real advantage, such as catching the bus.
+- **Drifting into sadness.** A child who goes hungry or is ashamed is a problem, not a comedy. Keep the stakes at the size of a lunchbox.
+- **Closing with a question to the player.** "Was tun Sie?" and "Kennen Sie die Familie?" are unnecessary. End on the moment that forces the decision.
+- **Two decisions in one card.** Both labels must answer the same situation.
+
+## Voice and world
+
+- German, addressing the player as **Sie**. Only the ending texts in `game.yaml` use *du*.
+- Present tense, short sentences, spoken language. No bureaucratic nouns, no pedagogical jargon, no moral.
+- The child is **"Ihr Kind"**, about 8 years old and at primary school. Don't name the child or fix its gender. Other people may have names: Frau Weber, Herr Schneider, Lea from class.
+- The player can be any parent. Avoid "Mama" and "Papa" in quotes, and don't assume a partner, a house or a car.
+- Germany today: Elternabend, Brotdose, Pfand, Freibad, Klassenchat, Bundesjugendspiele, Laternenumzug.
+- Cards come up in random order. Never refer to earlier cards, a fixed season or "wie letzte Woche". If one card needs another, write a [story](#stories).
+- Family-friendly: no abuse, violence, serious illness, addiction or stereotypes. Trouble is allowed; tragedy is not.
+- Use real umlauts and ß. Write amounts as `12€` and times as `18:30 Uhr`.
+
+## Topics
+
+Already in the deck, so only with a truly new angle:
+
+- **Home:** bedtime, one more episode, age ratings, computer time, tidying the room, refusing chores, cleaning day, sibling fights, pocket money, wanting a phone, wanting a hamster or a snake
+- **School and Kita:** bad report, forgotten presentation, maths homework, walking to school alone, school fair, Kita fair, early closing, norovirus, biting, fever at pickup
+- **Out and about:** swimming pool, playground in the rain, bullies at the playground, lost in a shop, cycling without a helmet, bike fall, sports club party, holiday choice, flea market, visiting Oma, dentist, guitar lessons
+- **Supermarket:** begging for sweets, crisps, pudding, cake, tuna, a cuddly toy or a surprise egg; tantrum at the till; pyjamas; scratch card; forgotten milk
+- **Birthdays:** planning, venue, expensive present, invitation, costume, stomach ache before the party, cake for the group, clash with work
+- **Teenager:** bullying, internet use, late party
+
+Good ground with room left: Brotdose, Elternabend, Klassenchat etiquette, lost property, Wackelzahn and Zahnfee, lice, swimming badge, sleepovers, awkward questions in public, swear words, white lies, school photos, handmade presents, travel sickness, siblings, grandparents' rules, Bundesjugendspiele, collecting stones, outgrown favourite clothes, the last bus, a day off with nothing planned.
+
+## Images
+
+Choose by who or what drives the scene. Don't invent file names.
+
+| File | Shows | File | Shows |
+|---|---|---|---|
+| `kid.webp` | the child, cheeky | `kindergarten-teacher.webp` | exhausted teacher or carer |
+| `boss.webp` | smug boss | `chat-group.webp` | parents' group chat as a monster |
+| `geld.svg` | envelope with money | `geschenk.svg` | wrapped present |
+| `ballons.svg` | balloons with invitation | `kuchen.svg` | cake |
+| `einkauf.svg` | shopping bag | `flohmarkt.svg` | box of old toys |
+| `putzen.svg` | bucket and mop | `fahrrad.svg` | bicycle and helmet |
+| `verein.svg` | football and bunting | `urlaub.svg` | tent and sun |
+| `krank.svg` | thermometer and pill | `zahn.svg` | tooth |
+| `schlange.svg` | snake | `placeholder.svg` | question mark, last resort |
+
+## More examples
+
+Safety against independence, no villain:
+
 ```yaml
-id: klassenfahrt_teuer
-image: assets/images/placeholder.svg
-description: "Die Klassenfahrt kostet 200€ pro Kind. Das ist viel Geld für die Familie, aber Ihr Kind möchte unbedingt mit den Freunden fahren und nicht ausgeschlossen sein."
+id: baum_zu_hoch
+image: kid.webp
+title: "Ganz schön weit oben"
+description: "Ihr Kind sitzt im Kirschbaum, höher als je zuvor. 'Guck mal, ohne Festhalten!' Unten hält die Nachbarin hörbar die Luft an."
 left:
-  label: "Klassenfahrt bezahlen - Kind soll nicht fehlen"
+  label: "Ruhig bleiben und lächeln"
   effects:
-    - geld: -200
-    - kinder_glueck: +30
-    - eltern_nerven: -10
+    - kinder_glueck: +7
+    - eltern_nerven: -6
+    - kinder_gesundheit: -8
 right:
-  label: "Zu teuer - alternative Aktivitäten planen"
+  label: "Sofort runterkommen, bitte!"
   effects:
-    - geld: -30
-    - kinder_glueck: -25
-    - eltern_nerven: -15
-    - kinder_gesundheit: +10
+    - kinder_glueck: -8
+    - eltern_nerven: +4
+    - kinder_gesundheit: +3
 ```
 
-### Example Self-Contained Story
+Money against nerves, with a joke in the detail:
+
 ```yaml
-id: smartphone_saga
-title: "Das Smartphone-Dilemma"
-description: "Eine Geschichte über den ersten Smartphone-Wunsch und Verantwortung."
+id: turnbeutel_verschollen
+image: flohmarkt.svg
+title: "Der dritte Turnbeutel"
+description: "Der Turnbeutel ist weg. Wieder. Die Fundkiste der Schule ist einen Meter tief und riecht nach März. Morgen ist Sport."
+left:
+  label: "In die Fundkiste greifen"
+  effects:
+    - eltern_nerven: -7
+    - geld: +6
+right:
+  label: "Einfach neue Schuhe kaufen"
+  effects:
+    - geld: -8
+    - eltern_nerven: +5
+    - kinder_glueck: +3
+```
+
+## Stories
+
+Use a story when a decision should come back to haunt the player. A story is one file, `games/eltern_simulator/stories/<id>.yaml`, registered under `load.stories`. It holds all of its cards; never put them in `cards/` too.
+
+```yaml
+id: wackelzahn
+title: "Der Wackelzahn"
+description: "Ein Zahn, eine Zahnfee und ein Problem mit dem Kleingeld."
 trigger:
-  after_cards: 8
+  after_cards: 6
 trigger_cards:
-  # This card appears in the main deck and can trigger the story
-  - id: smartphone_bitte
-    image: placeholder.svg
-    description: "Ihr 12-jähriges Kind bittet zum dritten Mal diese Woche um ein eigenes Smartphone. Alle Freunde haben schon eins."
+  - id: wackelzahn_haengt
+    image: zahn.svg
+    title: "Er hängt am seidenen Faden"
+    description: "Der Zahn wackelt seit Tagen. Ihr Kind steht mit Zahnseide und Türklinke vor Ihnen. 'Hab ich im Internet gesehen.'"
     left:
-      label: "Ja, aber mit strengen Regeln"
+      label: "Na gut, auf drei!"
       effects:
-        - geld: -300
-        - kinder_glueck: +40
-        - eltern_nerven: -20
-      accept_story: smartphone_saga
+        - kinder_glueck: +7
+        - eltern_nerven: -7
+      accept_story: wackelzahn
     right:
-      label: "Noch nicht alt genug dafür"
+      label: "Der fällt von allein raus"
       effects:
-        - kinder_glueck: -30
-        - eltern_nerven: +10
-        - kinder_gesundheit: +15
-      reject_story: smartphone_saga
+        - kinder_glueck: -6
+        - eltern_nerven: +5
+      reject_story: wackelzahn
 story_cards:
-  # These cards only appear if the smartphone story is accepted
-  - id: smartphone_regeln
-    image: placeholder.svg
-    description: "Nach der Smartphone-Entscheidung müssen klare Regeln aufgestellt werden. Bildschirmzeit, Apps und Kostenkontrolle sind wichtige Themen."
+  - id: zahnfee_kein_kleingeld
+    image: geld.svg
+    title: "Die Zahnfee ist blank"
+    description: "23:15 Uhr. Der Zahn liegt unterm Kissen, im Portemonnaie liegt nur ein Fünfziger. Der nächste Automat ist zwei Kilometer entfernt."
     left:
-      label: "Strenge Regeln mit Kontrollen"
+      label: "Die Fee ist heute großzügig"
       effects:
-        - kinder_glueck: -10
-        - eltern_nerven: +15
-        - kinder_gesundheit: +10
+        - geld: -15
+        - kinder_glueck: +7
     right:
-      label: "Vertrauen und Eigenverantwortung"
+      label: "Schuldschein mit Glitzer"
       effects:
-        - kinder_glueck: +15
-        - eltern_nerven: -10
-        - kinder_gesundheit: -5
-    probability: 0.80
-    mix_in_next: 12
-  - id: smartphone_probleme
-    image: placeholder.svg
-    description: "Das Smartphone führt zu Konflikten: nächtliche Nutzung, teure Apps und Ablenkung von Hausaufgaben."
-    left:
-      label: "Smartphone temporär einziehen"
-      effects:
-        - kinder_glueck: -25
-        - eltern_nerven: -15
-        - kinder_gesundheit: +20
-    right:
-      label: "Gemeinsam Lösungen finden"
-      effects:
-        - kinder_glueck: +10
-        - eltern_nerven: -10
-        - kinder_gesundheit: +5
-    probability: 0.60
-    mix_in_next: 20
+        - eltern_nerven: -5
+        - kinder_glueck: -5
+        - geld: +6
+    probability: 0.9
+    mix_in_next: 6
 ```
 
-## What NOT to Do
+- **Title and description:** `title` is shown as a badge on every card of the story, so keep it under 25 characters. `description` is a note for authors and never shown.
+- **Trigger card:** is mixed into the next few cards once `after_cards` cards have been played, and appears once. One side must have `accept_story`, the other `reject_story`, both naming the story's `id`. Players don't know it starts a story, so it must read like any other card.
+- **Story cards:** appear only after acceptance, at most once each. `probability` (0-1) is the chance that a card is used; `mix_in_next` says within how many cards it appears.
+- Their **order is random**, so each must make sense alone and in any order. For a strict sequence, replace `trigger_cards` and `story_cards` with a `cards` list and an `insert_window`. Such a story starts by itself, without being accepted.
+- `requires_story_completed: [other_story]` under `trigger` waits until another story is over. A rejected story counts as over, so don't assume its events happened.
+- Two to four story cards are plenty. Use `after_cards` 1-15: random play lasts about 30 cards.
 
-❌ **Avoid these critical mistakes:**
+A single card can also set `follow_up: <card_id>` on one side to make that card come next. The target must be a loaded card, and it will also turn up on its own if it is in `cards/`.
 
-### Content Issues
-1. **Unrealistic scenarios**: Fantasy elements, impossible situations
-2. **Extreme situations**: Life-threatening emergencies, serious trauma, abuse
-3. **Adult-only content**: Sexual content, violence, substance abuse
-4. **Cultural insensitivity**: Stereotypes, inappropriate cultural references
-5. **Wrong target audience**: Content inappropriate for family gaming
+## Balance targets
 
-### Game Design Issues
-1. **One-sided choices**: Where one choice is obviously always better
-2. **No-win situations**: Both choices purely negative without purpose
-3. **Minimal effects**: Changes less than 10 points total
-4. **Unbalanced effects**: Single choice changes 80+ points
-5. **Missing effects**: Choices that don't affect any powers
-6. **Power violations**: Effects that could push beyond min/max bounds
+`npm run simulate` plays the whole game many times. After your additions:
 
-### Technical Issues
-1. **Bad YAML syntax**: Missing quotes, wrong indentation, invalid structure
-2. **Wrong language**: Content not matching target language
-3. **Duplicate IDs**: Reusing card or story identifiers
-4. **Missing required fields**: Incomplete card structure
-5. **Asset path errors**: Incorrect image references
+- Random play lasts a median of 25-35 cards, careful play 70-90
+- Every ending occurs, and none in more than about 40% of runs
+- The mean effect per choice stays within ±3 for every power, ideally closer to 0 than before
 
-## Quality Assurance Checklist
+If a power drifts, adjust your new cards and not the existing ones.
 
-Before submitting content, verify:
+## Final check
 
-### Technical Validation
-- [ ] ✅ Valid YAML syntax (proper indentation, quotes)
-- [ ] ✅ Unique ID not used in other cards/stories
-- [ ] ✅ Required fields present (id, image, description, left, right)
-- [ ] ✅ Correct asset path format
-- [ ] ✅ Effects use proper power names
+Reject or rewrite a card if any answer is no:
 
-### Content Quality
-- [ ] ✅ Target language used throughout
-- [ ] ✅ Both choices affect multiple powers (minimum 2)
-- [ ] ✅ Effect totals between 20-60 points per choice
-- [ ] ✅ Realistic, age-appropriate scenario
-- [ ] ✅ Meaningful choice trade-offs
-- [ ] ✅ Engaging, relatable narrative
+- [ ] Would two good parents choose differently?
+- [ ] Is there one detail nobody else would have thought of?
+- [ ] Can you guess the effects from the labels?
+- [ ] Does it work as the 2nd card and as the 60th?
+- [ ] Does it differ from every existing card in situation, not only in wording?
+- [ ] Read aloud, does it sound like a person talking?
+- [ ] Does `npm run cards -- eltern_simulator <id>` report "All good"?
 
-### Game Balance
-- [ ] ✅ Effects won't cause immediate game over
-- [ ] ✅ Choices present genuine dilemma
-- [ ] ✅ Power changes make thematic sense
-- [ ] ✅ Scenario fits overall game tone
-- [ ] ✅ Complexity appropriate for target audience
+## Building a different game
 
-## Testing and Validation
-
-### Game Balance Testing
-Use the Monte Carlo simulation tools to validate game balance:
-```bash
-# Run simulation analysis
-cd tools
-node monte_carlo_simulation.js eltern_simulator 2000 analysis.json
-
-# Generate visualization  
-node trajectory_visualizer.js analysis.json report.html
-
-# Extended analysis (1 hour)
-node run_extended_analysis.js eltern_simulator 60
-```
-
-**Target Metrics**:
-- **Average game length**: 8-12 cards (not 3-4!)
-- **Game over distribution**: No single reason >40% 
-- **Power balance**: All powers should cause game over ~20-30% each
-- **Money sustainability**: Positive money effects in 25-30% of cards
-
-### Automated Testing
-The engine includes comprehensive testing:
-```bash
-node tests/test_game.js       # Full game logic validation
-node tests/test_detailed.js   # Story sequence verification
-```
-
-### Manual Testing
-1. Load game: `http://localhost:8000?game=your_game`
-2. Play through multiple scenarios
-3. Verify hover previews show correct values
-4. Test on different device sizes
-5. Confirm story triggers work properly
-
-### Community Feedback
-- Playtest with target audience
-- Gather feedback on choice difficulty
-- Verify cultural appropriateness
-- Check language quality and clarity
-
-## Advanced Topics
-
-### Creating New Game Themes
-To create games beyond parenting simulation:
-
-1. **Define Power System**: 3-5 interconnected resources
-2. **Choose Setting**: Historical, fantasy, modern, etc.
-3. **Identify Core Conflicts**: Central tensions driving choices
-4. **Plan Story Arcs**: Multi-card narratives with progression
-5. **Balance Mechanics**: Ensure engaging risk/reward
-
-### Multi-Language Support
-For international games:
-- Consistent tone and cultural adaptation
-- Regional scenario variations
-- Appropriate cultural references
-- Language-specific power naming
-
-### Accessibility Considerations
-- Clear, simple language
-- Logical choice progression
-- Consistent visual design
-- Screen reader compatibility
-
-## Tips for Collaborative Creation
-
-### Working with Kids
-When helping children generate content ideas:
-- "What decisions do your parents make that seem hard?"
-- "When do you and your parents disagree about something?"
-- "What costs money that kids want but parents worry about?"
-- "What rules do parents have that kids don't always understand?"
-- Focus areas: school, friends, toys, food, bedtime, chores, screen time
-
-### Working with Educators
-- Align with learning objectives
-- Include real-world skills
-- Promote critical thinking
-- Age-appropriate complexity
-- Cultural sensitivity
-
-### Community Guidelines
-- Family-friendly content standards
-- Collaborative review process
-- Regular content quality audits
-- Clear attribution for contributors
-- Ongoing balance adjustments
-
-## Future Enhancements
-
-The engine supports extensibility for:
-- **Save/Load Systems**: Persistent game progress
-- **Achievement Systems**: Goal-based progression
-- **Dynamic Difficulty**: Adaptive challenge levels
-- **Multiplayer Features**: Collaborative decision-making
-- **Analytics**: Player behavior insights
-
-Remember: Great cards create meaningful dilemmas where both choices have clear pros and cons, reflecting the complexity of real-world decision-making!
+Create `games/<name>/` with its own `game.yaml`, `cards/`, `stories/` and `assets/images/`, and open it with `?game=<name>`. Use `games/eltern_simulator/game.yaml` as the template: it defines powers with labels, icons and endings, escalation, damping, the weekly routine, language (`lang: de` or `en`) and the file lists. The format, story and dilemma rules above apply to every game; the powers, voice, topics and images belong to the Eltern Simulator.

@@ -14,8 +14,8 @@ Write your story in YAML. Drop it in a folder. The engine takes care of the rest
 - 🇩🇪 Complete German language experience
 - 🎯 4-power balancing system (Geld, Glück, Nerven, Gesundheit)
 - 📖 Story sequences with proper narrative flow
-- 🖱️ Hover previews showing power change effects
-- 📱 Responsive design with vertical power bars
+- 👆 Swipe, tap or use the arrow keys, with a preview of every effect
+- 💾 Runs resume automatically, and the game works offline and can be installed
 - 🎪 Multiple story arcs including birthday parties and pet adventures
 
 **Play now:** `/?game=eltern_simulator`
@@ -73,7 +73,7 @@ The engine will:
 
 ```yaml
 id: mysterious_stranger
-image: assets/images/stranger.png
+image: stranger.png
 description: "A hooded figure offers you a deal."
 left:
   label: "Accept"
@@ -119,12 +119,12 @@ insert_window: 3
 - [x] Hover preview system for power changes
 - [x] Responsive vertical power bar UI
 - [x] Story sequence injection and narrative flow
-- [ ] Local save/load system
+- [x] Local save/load system
 - [ ] In-browser game editor
 - [ ] Game gallery / selector UI
 - [ ] GitHub PR support for new games
 - [ ] Multi-language support framework
-- [ ] Card animation effects
+- [x] Card animation effects
 
 ---
 
@@ -141,7 +141,7 @@ Want to build your own game? Check out our comprehensive [Card Generation Guide]
 
 Pull requests are welcome — especially for new games. Add your name to your game metadata and we'll shout you out (or blame you) accordingly.
 
-**Testing:** Run automated tests with `node tests/test_game.js` to verify your game logic.
+**Testing:** Run `npm test` to validate your content and `npm run simulate your-game-name` to check its balance.
 
 ---
 

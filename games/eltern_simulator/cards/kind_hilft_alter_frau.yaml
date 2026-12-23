@@ -1,15 +1,15 @@
 id: kind_hilft_alter_frau
-image: kid.png
+image: kid.webp
 description: "Ihr Kind sieht eine ältere Frau, die ein schweres Wasserkistchen nicht ins Auto bekommt, und bietet spontan Hilfe an. Die Frau freut sich riesig."
 left:
   label: "Lob geben und gemeinsam freuen"
   effects:
-    - kinder_glueck: +12
-    - eltern_nerven: +10
-    - kinder_gesundheit: +10
+    - kinder_glueck: +6
+    - eltern_nerven: +5
+    - kinder_gesundheit: +5
 right:
   label: "Stolz, aber ruhig weitergehen"
   effects:
-    - kinder_glueck: +8
-    - eltern_nerven: +8
-    - kinder_gesundheit: +15
+    - kinder_glueck: +4
+    - eltern_nerven: +4
+    - kinder_gesundheit: +8

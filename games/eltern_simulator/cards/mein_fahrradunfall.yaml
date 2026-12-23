@@ -1,16 +1,16 @@
 id: mein_fahrradunfall
 title: "Mein Fahrradunfall"
 description: "Ihr Kind kommt weinend nach Hause. Es ist vom Fahrrad gestürzt und hat sich das Knie aufgeschürft. Es blutet leicht, aber es scheint nicht schlimm zu sein."
-image: placeholder.svg
-left_choice:
-  text: "Sofort zum Arzt fahren"
+image: fahrrad.svg
+left:
+  label: "Sofort zum Arzt fahren"
   effects:
-    geld: -15
-    kinder_gesundheit: +10
-    eltern_nerven: -5
-right_choice:
-  text: "Zuhause versorgen und trösten"
+    - geld: -8
+    - kinder_gesundheit: +5
+    - eltern_nerven: -3
+right:
+  label: "Zuhause versorgen und trösten"
   effects:
-    kinder_glueck: +10
-    eltern_nerven: +5
-    kinder_gesundheit: +5
+    - kinder_glueck: +5
+    - eltern_nerven: +3
+    - kinder_gesundheit: +3

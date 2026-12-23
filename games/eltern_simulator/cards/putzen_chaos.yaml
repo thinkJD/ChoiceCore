@@ -1,16 +1,16 @@
 id: putzen_chaos
-image: placeholder.svg
+image: putzen.svg
 description: "Samstag ist Putztag! Das Kinderzimmer sieht aus wie ein Schlachtfeld. Ihr Kind hat 'keine Lust' aufzuräumen."
 left:
   label: "Zusammen aufräumen - Teamwork!"
   effects:
-    - geld: +5
-    - eltern_nerven: -5
-    - kinder_glueck: +15
-    - kinder_gesundheit: +10
+    - geld: +3
+    - eltern_nerven: -3
+    - kinder_glueck: +8
+    - kinder_gesundheit: +5
 right:
   label: "Putzkraft engagieren für heute"
   effects:
-    - geld: -20
-    - eltern_nerven: +20
-    - kinder_glueck: +10
+    - geld: -10
+    - eltern_nerven: +10
+    - kinder_glueck: +5

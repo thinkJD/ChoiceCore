@@ -1,16 +1,16 @@
 id: bruder_streit
-image: kid.png
+image: kid.webp
 title: "Geschwisterstreit eskaliert"
 description: "Lautstarker Streit im Kinderzimmer! 'Das ist mein Spielzeug!' - 'Nein, meins!' Sie hören Geschrei und polternde Geräusche. Eingreifen oder abwarten?"
 left:
   label: "Sofort eingreifen und schlichten"
   effects:
-    - kinder_glueck: +8
-    - eltern_nerven: -12
-    - kinder_gesundheit: +10
+    - kinder_glueck: +4
+    - eltern_nerven: -6
+    - kinder_gesundheit: +5
 right:
   label: "Abwarten, sie regeln das selbst"
   effects:
-    - kinder_glueck: -5
-    - eltern_nerven: -8
-    - kinder_gesundheit: -8
+    - kinder_glueck: -3
+    - eltern_nerven: -4
+    - kinder_gesundheit: -4

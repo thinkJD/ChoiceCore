@@ -1,15 +1,15 @@
 id: vc_smart_shopping
-image: placeholder.svg
+image: einkauf.svg
 description: "Beim Einkaufen entdecken Sie ein tolles Angebot: Alle Lieblings-Snacks Ihres Kindes sind heute 50% reduziert. Zudem haben Sie Gutscheine dabei."
 left:
   label: "Großeinkauf mit den Angeboten machen"
   effects:
-    - geld: +10
-    - kinder_glueck: +15
-    - eltern_nerven: +5
+    - geld: +5
+    - kinder_glueck: +8
+    - eltern_nerven: +3
 right:
   label: "Nur das Nötigste kaufen wie geplant"
   effects:
-    - geld: +5
-    - eltern_nerven: +10
-    - kinder_gesundheit: +10
+    - geld: +3
+    - eltern_nerven: +5
+    - kinder_gesundheit: +5
